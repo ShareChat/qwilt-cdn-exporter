@@ -1,0 +1,24 @@
+[project]
+name = "qwilt-cdn-exporter"
+version = "0.1.0"
+description = "Prometheus exporter for Qwilt CDN delivery metrics (QC Delivery Reports API)"
+authors = [{ name = "Qwilt" }]
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = [
+    "prometheus-client>=0.26.0",
+    "requests>=2.34.2",
+]
+
+[project.scripts]
+qwilt-cdn-exporter = "qwilt_cdn_exporter.exporter:main"
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

@@ -83,5 +83,11 @@ ingress:
 dbDriver:
   enabled: false
 
+# The chart's only workload is an Argo Rollout, so it must stay enabled. With no canary steps it
+# rolls out in one go, like a plain Deployment.
 rollout:
-  enabled: false
+  enabled: true
+  strategy:
+    canary:
+      mode: manual
+      steps: []

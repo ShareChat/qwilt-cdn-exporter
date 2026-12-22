@@ -5,7 +5,7 @@
 # One replica only: the exporter polls the Qwilt API itself every 5 minutes, so a second pod
 # would double the API calls and publish every series twice.
 applicationName: qwilt-cdn-exporter
-namespace: qwilt-cdn-exporter
+namespace: qwilt-airtel-cdn-exporter
 namespaceCreate: false
 version: v1
 
@@ -33,7 +33,7 @@ deployment:
     entity: sharechat
     environment: prod
     team: engineering
-    pod: content-delivery
+    pod: platform-services
     platform: sharechat
 
 container:

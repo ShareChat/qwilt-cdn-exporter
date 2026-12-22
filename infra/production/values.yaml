@@ -1,0 +1,87 @@
+# Helm chart (k8s_application_chart_v2) values for the Qwilt (Airtel) CDN exporter, deployed
+# through Argus (Atlas Deployments). The image is built and pushed by the Jenkins job
+# qwilt-airtel-cdn-exporter (see Jenkinsfile); Argus fills in the commit as the tag.
+#
+# One replica only: the exporter polls the Qwilt API itself every 5 minutes, so a second pod
+# would double the API calls and publish every series twice.
+applicationName: qwilt-cdn-exporter
+namespace: qwilt-cdn-exporter
+namespaceCreate: false
+version: v1
+
+autoscaling:
+  enabled: false
+
+deployment:
+  enabled: true
+  replicaCount: 1
+  terminationGracePeriodSeconds: 30
+  serviceAccountCreate: false
+  # vmagent discovers the pod through these annotations and scrapes :9725/metrics.
+  podAnnotations:
+    prometheus.io/scrape: 'true'
+    prometheus.io/port: '9725'
+    prometheus.io/path: /metrics
+  podLabels:
+    app: qwilt-cdn-exporter
+    service: qwilt-cdn-exporter
+    service-prometheus-track: qwilt-cdn-exporter
+    id: qwilt-cdn-exporter-v1
+    version: v1
+    cloud: gcp
+    component: service
+    entity: sharechat
+    environment: prod
+    team: engineering
+    pod: content-delivery
+    platform: sharechat
+
+container:
+  name: qwilt-cdn-exporter
+  repository: sc-mum-armory.platform.internal/sharechat/qwilt-cdn-exporter
+  tag: ${ parameters["commitID"] }
+  pullPolicy: Always
+  ports:
+    - name: metrics
+      containerPort: 9725
+  # /metrics is the only endpoint; it answers 200 as long as the process is up.
+  readinessProbeEnabled: true
+  readinessProbePath: /metrics
+  readinessProbePort: metrics
+  livenessProbeEnabled: true
+  livenessProbePath: /metrics
+  livenessProbePort: metrics
+  resources:
+    limits:
+      cpu: 200m
+      memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 128Mi
+  env:
+    # The secret qwilt-cdn-exporter-secrets must exist in this namespace before the first
+    # deploy, with the key QWILT_API_KEY (the Qwilt QC API key from Airtel).
+    - name: QWILT_API_KEY
+      secretKeyRef:
+        key: QWILT_API_KEY
+        name: qwilt-cdn-exporter-secrets
+    - name: QWILT_TRAFFIC_LAYERS
+      value: egress
+
+# In-cluster only: vmagent scrapes the pod directly, nothing outside the cluster calls it.
+service:
+  enabled: true
+  ports:
+    name: http
+    port: 9725
+    protocol: TCP
+    targetPort: metrics
+
+ingress:
+  enabled: false
+
+dbDriver:
+  enabled: false
+
+rollout:
+  enabled: false
